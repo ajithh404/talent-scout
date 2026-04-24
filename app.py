@@ -193,11 +193,37 @@ def render_ranked_table(ranked: list[dict[str, Any]]) -> None:
                 }
             )
         df = pd.DataFrame(table_rows)
-        styled = df.style.applymap(score_style, subset=["Combined", "Match", "Interest"])
-        st.dataframe(styled, use_container_width=True, hide_index=True)
+        st.dataframe(
+            df,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Rank": st.column_config.NumberColumn("Rank", format="%d"),
+                "Combined": st.column_config.ProgressColumn(
+                    "Combined",
+                    min_value=0,
+                    max_value=100,
+                    format="%.1f",
+                ),
+                "Match": st.column_config.ProgressColumn(
+                    "Match",
+                    min_value=0,
+                    max_value=100,
+                    format="%.1f",
+                ),
+                "Interest": st.column_config.ProgressColumn(
+                    "Interest",
+                    min_value=0,
+                    max_value=100,
+                    format="%.1f",
+                ),
+            },
+        )
     except Exception as exc:
         LOGGER.exception("Failed to render ranked table: %s", exc)
-        st.error("Could not render the ranked table, but candidate details may still be available below.")
+        st.warning("Ranked table display hit a UI compatibility issue, so a compact fallback table is shown.")
+        if table_rows:
+            st.table(pd.DataFrame(table_rows))
 
 
 def render_candidate_expandables(ranked: list[dict[str, Any]]) -> None:
