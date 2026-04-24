@@ -1,0 +1,1 @@
+"""Talent scouting agents."""
